@@ -84,6 +84,7 @@
         @create="openCreateDialog"
         @edit="openEditDialog"
         @remove="removeAnnotation"
+        @resize="resizeAnnotation"
         @seek="seekTo"
       />
       <div v-if="annotationsLoading" class="loading-note">正在加载标注事件…</div>
@@ -260,6 +261,19 @@ async function saveAnnotation(payload: AnnotationPayload) {
     ElMessage.error(error instanceof Error ? error.message : '保存标注事件失败')
   } finally {
     saving.value = false
+  }
+}
+
+async function resizeAnnotation(event: AnnotationEvent, startSeconds: number, endSeconds: number) {
+  try {
+    const updated = await updateAnnotation(event.id, {
+      start_seconds: startSeconds,
+      end_seconds: endSeconds,
+    })
+    annotations.value = annotations.value.map(item => item.id === updated.id ? updated : item)
+    ElMessage.success('事件时间范围已更新')
+  } catch (error) {
+    ElMessage.error(error instanceof Error ? error.message : '调整事件时间失败')
   }
 }
 
