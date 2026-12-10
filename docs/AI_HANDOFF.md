@@ -425,7 +425,7 @@ Stage 03 验收标准：
 - 原始音频仍由既有 content API 提供，波形只作为派生显示数据。
 - 页面组件独立于音频库页面，避免把播放器和时间轴逻辑塞进 AudioFilesView。
 
-本轮 GitHub Actions 前端构建 workflow 新增后，以实际结果更新本节验证状态。若 workflow 尚未运行或结果未知，必须写明待验证，不得宣称构建成功。
+验证结果：GitHub Actions Frontend build run #3（ID 48494327270）成功，执行 `npm install` 和 `npm run build`，其中包含 `vue-tsc -b` 与 `vite build`。同一提交的 Backend tests run #30（ID 48494327296）也成功。初次构建曾暴露 Vite 配置缺少 Node 类型定义的问题；已添加 `@types/node` 并在后续构建中通过。上述是 GitHub-hosted runner 验证，不等于用户 Windows 本机验收。
 
 下一步：
 1. 确认前端 TypeScript 检查和生产构建通过；按构建日志修复类型或模板问题。
