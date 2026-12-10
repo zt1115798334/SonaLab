@@ -14,7 +14,7 @@ SonaLab is a local-first audio annotation and dataset management platform. It is
 - Docker Compose deployment and Windows local-development scripts
 - Python 3.14.8 local development target
 - Independent annotation events with overlapping time intervals
-- Annotation CRUD API and backend tests added (test execution still pending)
+- Annotation CRUD API; backend CI: 3 tests passed on Python 3.14.8
 
 ## Requirements
 
