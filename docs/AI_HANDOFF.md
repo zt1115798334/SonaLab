@@ -444,3 +444,62 @@ Stage 03 验收标准：
 5. 完成前后端构建、Docker 检查和 Windows 本机手工验收。
 
 > 本文中的路线图是经确认的项目方向和推荐实施方案；除“当前仓库实现状态”明确标为已写入的部分外，其余均为规划，不代表已经实现。
+
+---
+
+## 最新开发记录 — Stage 03 前端标注事件轨道与 CRUD（2026-12-10）
+
+本轮已在 `main` 写入以下实现：
+
+### 新增与修改文件
+
+- `frontend/src/api/client.ts`
+  - 增加 `AnnotationStatus`、`AnnotationEvent`、`AnnotationPayload`、`AnnotationUpdatePayload`。
+  - 增加 `getAnnotations`、`createAnnotation`、`updateAnnotation`、`deleteAnnotation`，路径与后端现有 API 一致。
+- `frontend/src/components/AnnotationTimeline.vue`（新增）
+  - 时间刻度、事件多行轨道、播放头和拖动选区。
+  - 拖动空白区域触发创建事件；点击事件跳转到事件起点。
+  - 事件块 hover 后提供编辑和删除入口。
+  - 采用 interval partitioning：事件按开始时间、结束时间、ID 排序，分配到最早可用的视觉行；重叠或完全相同的事件独立显示。
+- `frontend/src/components/AnnotationEventDialog.vue`（新增）
+  - 编辑标签、开始/结束秒数、描述、置信度、状态。
+  - 客户端校验 `0 <= start < end <= duration`、标签非空、置信度 0–1。
+- `frontend/src/views/AnnotationWorkspaceView.vue`
+  - 切换音频时并行加载波形和该音频事件。
+  - 使用请求序号避免较早的异步请求覆盖新选音频的数据。
+  - 支持拖动创建、播放头位置新建、编辑、确认删除。
+  - 仅在 API 成功后更新本地事件列表；错误会显示，不伪造成功。
+- `docs/annotation-workspace.md`（新增）
+  - 记录组件边界、API、交互、视觉分轨算法、限制和手工验收清单。
+- 更新 `README.md`、`docs/development.md`、`docs/annotations.md`。
+
+### 关键产品约束
+
+- 标注仍是后端独立事件记录；没有修改 ORM、Pydantic schema 或数据库结构。
+- 同一时间区间的多个事件可以同时存在，视觉上分配不同轨道仅为可读性，不构成互斥约束。
+- 事件的时间精度以秒为单位，保存到毫秒精度的数值。
+- 目前时间轴一次显示整段音频；尚无缩放、平移、局部波形加载和已有事件拖动改边界。
+
+### 本轮提交
+
+- API 客户端：`fa105f30289fd44ceb0dfc417c9c1a96ae3468a7`
+- 时间轨道组件：`1b7da3dbbabf7324f73862b60b2ef95fb94ab87f`
+- 事件编辑对话框：`84adb3534ff5c701ec88e04df6cc82708734fd3b`
+- 时间轨道编辑/删除入口：`bcab50ae9f2c951556fa705cd96eb062b8fe783b`
+- 工作台集成：`1da8a3e9e2b490b395ca118789c0a15afc104a17`
+- 工作台文档：`8c7abc30c570d3092ff5df3e0db818d2b6d0a0e0`
+- README：`85d99e81580463a8fb54964bf447ad2df9d9b63c`
+- Development 文档：`5c3314bdc8bbd2817070f2987d00dc02bdbad052`
+- Annotation 文档：`44aad70430b03afcbfef858ff36f10ec46d5171e`
+
+### 验证状态
+
+本记录写入时尚未确认本轮最新提交对应的 GitHub Actions 结果。必须在汇报前读取 main 最新提交对应的 frontend build 与 backend tests workflow 状态。不能把此前提交的 CI 结果误报成本轮结果，也不能声称用户 Windows 本机验收完成。
+
+### 下一步
+
+1. 检查前端 build/type-check 和后端测试 CI，按实际日志修复。
+2. 增加前端组件测试（尤其相同区间/交叠区间分轨和时间范围交互）。
+3. 实现时间轴缩放、平移和已有事件拖动调整边界。
+4. 评估长音频的多分辨率波形/视窗加载。
+5. 进行 Windows Python 3.14.8、本地浏览器和 Docker 手工验收；未实际执行前保持“未验证”。
