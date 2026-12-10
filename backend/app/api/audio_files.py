@@ -13,6 +13,8 @@ from app.db.session import get_db
 from app.models.audio_file import AudioFile
 from app.models.project import Project
 from app.schemas.audio_file import AudioFileRead
+from app.schemas.waveform import WaveformRead
+from app.services.waveform import WaveformError, clear_waveform_cache, generate_waveform
 from app.services.audio_metadata import (
     MIME_TYPES,
     SUPPORTED_FORMATS,
@@ -150,6 +152,33 @@ def get_audio_content(audio_file_id: int, db: Session = Depends(get_db)):
     )
 
 
+@router.get("/{audio_file_id}/waveform", response_model=WaveformRead)
+def get_audio_waveform(
+    audio_file_id: int,
+    points: int = Query(default=2000, ge=64, le=12000),
+    db: Session = Depends(get_db),
+):
+    audio_file = db.get(AudioFile, audio_file_id)
+    if audio_file is None:
+        raise HTTPException(status_code=404, detail="音频文件不存在。")
+
+    audio_path = settings.storage_root / "raw" / audio_file.storage_key
+    if not audio_path.is_file():
+        raise HTTPException(status_code=404, detail="音频文件实体不存在，可能已被移动。")
+
+    try:
+        waveform = generate_waveform(
+            audio_path=audio_path,
+            cache_directory=settings.storage_root / "processed" / "waveforms",
+            storage_key=audio_file.storage_key,
+            points=points,
+        )
+    except WaveformError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+
+    return {"audio_file_id": audio_file.id, **waveform}
+
+
 @router.delete("/{audio_file_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_audio_file(audio_file_id: int, db: Session = Depends(get_db)):
     audio_file = db.get(AudioFile, audio_file_id)
@@ -159,4 +188,8 @@ def delete_audio_file(audio_file_id: int, db: Session = Depends(get_db)):
     path = settings.storage_root / "raw" / audio_file.storage_key
     db.delete(audio_file)
     db.commit()
+    clear_waveform_cache(
+        settings.storage_root / "processed" / "waveforms",
+        audio_file.storage_key,
+    )
     path.unlink(missing_ok=True)
