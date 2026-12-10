@@ -265,8 +265,9 @@ Stage 03 验收标准：
 
 验证状态：
 - 已将测试代码写入仓库。
-- 已添加 Python 3.14.8 的 GitHub Actions 测试工作流，但截至本次提交尚未确认有完成的 workflow run。
-- 尚未在用户 Windows / Python 3.14.8 环境执行 pytest，也未执行完整前后端构建或 Docker 构建。
+- GitHub Actions 已在 Python 3.14.8 下成功执行后端测试：3 passed，1 warning。成功运行编号为 #4，run ID 48488880008；测试包含完全重叠事件、非法/越界区间、更新和删除。
+- 警告来自 Starlette TestClient 对 httpx 的弃用提示，不影响本次测试结果；后续可评估切换 httpx2。
+- 尚未在用户 Windows 本机执行 pytest，也未执行完整前端构建或 Docker 构建。
 - 因此测试结果当前标记为“待执行”，不能宣称通过。
 
 下一步：
