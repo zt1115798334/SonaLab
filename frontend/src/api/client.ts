@@ -83,3 +83,48 @@ export type Waveform = {
 
 export const getAudioWaveform = (id: number, points = 2000) =>
   apiRequest<Waveform>(`/audio-files/${id}/waveform?points=${points}`)
+
+export type AnnotationStatus = 'draft' | 'confirmed' | 'needs_review'
+
+export type AnnotationEvent = {
+  id: number
+  audio_file_id: number
+  label: string
+  start_seconds: number
+  end_seconds: number
+  description: string | null
+  confidence: number | null
+  status: AnnotationStatus
+  created_at: string
+  updated_at: string
+}
+
+export type AnnotationPayload = {
+  label: string
+  start_seconds: number
+  end_seconds: number
+  description?: string | null
+  confidence?: number | null
+  status?: AnnotationStatus
+}
+
+export type AnnotationUpdatePayload = Partial<AnnotationPayload>
+
+export const getAnnotations = (audioFileId: number) =>
+  apiRequest<AnnotationEvent[]>(`/audio-files/${audioFileId}/annotations`)
+
+export const createAnnotation = (audioFileId: number, payload: AnnotationPayload) =>
+  apiRequest<AnnotationEvent>(`/audio-files/${audioFileId}/annotations`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+
+export const updateAnnotation = (annotationId: number, payload: AnnotationUpdatePayload) =>
+  apiRequest<AnnotationEvent>(`/annotations/${annotationId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  })
+
+export const deleteAnnotation = (annotationId: number) =>
+  apiRequest<void>(`/annotations/${annotationId}`, { method: 'DELETE' })
+
