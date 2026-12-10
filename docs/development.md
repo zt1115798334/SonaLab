@@ -45,7 +45,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The tests use an isolated in-memory SQLite database. They cover two annotations with identical time intervals, invalid/out-of-duration intervals, update, and delete. GitHub Actions workflow .github/workflows/backend-tests.yml runs this suite on Python 3.14.8 for pushes and pull requests. The workflow has been added, but no completed run has yet been confirmed.
+The tests use an isolated in-memory SQLite database. They cover two annotations with identical time intervals, invalid/out-of-duration intervals, update, and delete. GitHub Actions workflow .github/workflows/backend-tests.yml runs this suite on Python 3.14.8 for pushes and pull requests. Latest confirmed run: run #4 (ID 48488880008), success, 3 passed and 1 Starlette deprecation warning. This was a GitHub-hosted Ubuntu run, not a run on the user's Windows computer.
 
 Detailed contract: [annotations.md](annotations.md).
 
