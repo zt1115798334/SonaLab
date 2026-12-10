@@ -243,6 +243,7 @@ Stage 03 验收标准：
 - backend/app/api/annotations.py：事件 CRUD API。
 - backend/tests/test_annotations_api.py：API 测试，覆盖完全重叠事件、时间边界、更新和删除。
 - backend/requirements-dev.txt：pytest 与 httpx 开发测试依赖。
+- .github/workflows/backend-tests.yml：GitHub Actions 在 Python 3.14.8 下执行后端测试。
 - backend/app/models/__init__.py：注册 ORM 模型。
 - backend/app/main.py：注册标注路由，API 版本更新为 0.3.0。
 - docs/annotations.md：本阶段数据模型、API、错误行为和测试说明。
@@ -264,6 +265,7 @@ Stage 03 验收标准：
 
 验证状态：
 - 已将测试代码写入仓库。
+- 已添加 Python 3.14.8 的 GitHub Actions 测试工作流，但截至本次提交尚未确认有完成的 workflow run。
 - 尚未在用户 Windows / Python 3.14.8 环境执行 pytest，也未执行完整前后端构建或 Docker 构建。
 - 因此测试结果当前标记为“待执行”，不能宣称通过。
 
