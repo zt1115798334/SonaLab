@@ -45,7 +45,7 @@ python -m pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-The tests use an isolated in-memory SQLite database. They cover two annotations with identical time intervals, invalid/out-of-duration intervals, update, and delete. These tests have been committed but have not yet been run in the user's Windows/Python 3.14.8 environment.
+The tests use an isolated in-memory SQLite database. They cover two annotations with identical time intervals, invalid/out-of-duration intervals, update, and delete. GitHub Actions workflow .github/workflows/backend-tests.yml runs this suite on Python 3.14.8 for pushes and pull requests. The workflow has been added, but no completed run has yet been confirmed.
 
 Detailed contract: [annotations.md](annotations.md).
 
