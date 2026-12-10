@@ -51,7 +51,7 @@ Detailed contract: [annotations.md](annotations.md).
 
 ## Current scope
 
-Audio upload, library listing, metadata display, playback, and deletion are included. Stage 03 backend annotation CRUD is now implemented in code; waveform generation and the Vue timeline editor are still pending.
+Audio upload, library listing, metadata display, playback, and deletion are included. Stage 03 backend annotation CRUD and waveform generation are implemented. The Vue annotation workspace now has audio selection, waveform rendering, playback, playhead synchronization, and click-to-seek. Event-track editing, zoom/pan, and annotation CRUD UI remain pending.
 
 
 ## Waveform API — Stage 03 increment
@@ -73,3 +73,27 @@ python -m pytest -q
 ```
 
 See [waveform.md](waveform.md) for the response contract and implementation limitations.
+
+
+## Frontend annotation workspace
+
+Route: `/annotation`.
+
+- Select an uploaded audio file from the audio library.
+- Fetch waveform peaks from `GET /api/v1/audio-files/{id}/waveform?points=2000`.
+- Render per-channel min/max peaks in SVG.
+- Play original audio using the browser audio element and the existing content endpoint.
+- Synchronize the playhead from the audio element's playback time.
+- Click the waveform to seek to the corresponding time.
+
+No waveform JavaScript package is added. The view uses Vue, SVG, and the existing Element Plus components. Annotation event editing and timeline zoom/pan are not implemented yet.
+
+Frontend quality check:
+
+```powershell
+cd frontend
+npm install
+npm run build
+```
+
+The repository currently has no committed package-lock.json, so use `npm install` rather than claiming `npm ci` is available. A GitHub Actions workflow runs the same production build on pushes and pull requests.
