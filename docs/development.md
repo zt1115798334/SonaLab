@@ -98,3 +98,10 @@ npm run build
 
 The repository currently has no committed package-lock.json, so use `npm install` rather than `npm ci`. GitHub Actions Frontend build run #3 (ID 48494327270) completed successfully on Node.js 22, including `vue-tsc -b` and `vite build`. The first run found missing Node type definitions in vite.config.ts; adding `@types/node` fixed the issue. This is a GitHub-hosted runner result, not a Windows local verification.
 \n\nSee [annotation-workspace.md](annotation-workspace.md) for the UI component boundaries, interaction rules, overlap layout algorithm, current limitations, and manual acceptance checklist.\n
+
+### Latest annotation workspace CI verification (2026-12-10)
+
+- Frontend build run #8 (ID `48496325592`) passed on Node.js 22 for annotation workspace commit `1da8a3e9e2b490b395ca118789c0a15afc104a17`; dependency installation, `vue-tsc -b`, and `vite build` completed successfully.
+- Backend tests run #38 (ID `48496325561`) passed for the same code commit.
+- Backend tests run #43 (ID `48496597467`) passed for the subsequent documentation commit.
+- These are GitHub-hosted runner checks, not Windows local browser or Docker acceptance.
