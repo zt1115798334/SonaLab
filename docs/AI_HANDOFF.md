@@ -545,9 +545,13 @@ Stage 03 验收标准：
 - Development 文档：`c37a3bc750ea40571d4e6b679b306889c502b0ce`
 - README：`1cc5c4367d2124d5446f4579cb253a854753c2f2`
 
-### 验证状态
+### 验证状态（GitHub Actions 已完成）
 
-提交代码后必须检查该代码提交对应的 Frontend build（Node.js 22）和 Backend tests（Python 3.14.8）。CI 未完成前不得宣称通过。Windows 本机浏览器交互、Python 3.14.8 本机启动和 Docker 构建仍未由助手执行。
+代码提交 `191d0bea9de5e390228ec5d2c124b0c4f2ff53d0` 对应：
+- Frontend build run #10（ID `48498105719`）成功；Node.js 环境中的依赖安装与 TypeScript 检查/生产构建步骤均成功。
+- Backend tests run #47（ID `48498105731`）成功；Python 3.14.8 环境中的依赖安装和 pytest 步骤均成功。
+
+以上是 GitHub-hosted runner 结果。Windows 本机浏览器交互、Python 3.14.8 本机启动和 Docker 构建仍未由助手执行。
 
 ### 下一步建议
 
