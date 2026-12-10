@@ -4,7 +4,7 @@
 
 SonaLab is a local-first audio annotation and dataset management platform. It is designed for general audio datasets, not a single sound category.
 
-## Current milestone: Stage 03 — Annotation backend and waveform API foundation
+## Current milestone: Stage 03 — Annotation workspace and overlapping event editing
 
 - Vue 3 + TypeScript + Vite frontend
 - FastAPI backend with SQLite and SQLAlchemy
@@ -17,6 +17,8 @@ SonaLab is a local-first audio annotation and dataset management platform. It is
 - Annotation CRUD API with overlapping-event support
 - On-demand per-channel waveform peak API with chunked decoding and disk cache
 - Vue annotation workspace with audio selection, SVG waveform preview, native playback, playhead sync, and click-to-seek
+- Annotation event CRUD UI: drag-to-create, exact time editing, status/confidence/description fields, and confirmed deletion
+- Multi-lane timeline layout that displays identical and partially overlapping events independently
 - Frontend TypeScript check and production build verified by GitHub Actions on Node.js 22
 - Waveform tests for WAV/FLAC peak generation and cache behavior (GitHub Actions: 6 passed on Python 3.14.8)
 
@@ -87,4 +89,4 @@ Copy `.env.example` to `.env` for local customization. The default audio upload 
 - Stage 05: import/export and quality checks
 - Stage 06: AI-assisted pre-annotation extension points
 
-See [docs/architecture.md](docs/architecture.md), [docs/audio-library.md](docs/audio-library.md), [docs/annotations.md](docs/annotations.md), [docs/waveform.md](docs/waveform.md), and [docs/AI_HANDOFF.md](docs/AI_HANDOFF.md). The AI handoff document records confirmed decisions, current implementation status, data-model constraints, roadmap, acceptance criteria, and instructions for future AI coding assistants.
+See [docs/annotation-workspace.md](docs/annotation-workspace.md), [docs/architecture.md](docs/architecture.md), [docs/audio-library.md](docs/audio-library.md), [docs/annotations.md](docs/annotations.md), [docs/waveform.md](docs/waveform.md), and [docs/AI_HANDOFF.md](docs/AI_HANDOFF.md). The AI handoff document records confirmed decisions, current implementation status, data-model constraints, roadmap, acceptance criteria, and instructions for future AI coding assistants.
