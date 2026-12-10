@@ -96,4 +96,4 @@ npm install
 npm run build
 ```
 
-The repository currently has no committed package-lock.json, so use `npm install` rather than claiming `npm ci` is available. A GitHub Actions workflow runs the same production build on pushes and pull requests.
+The repository currently has no committed package-lock.json, so use `npm install` rather than `npm ci`. GitHub Actions Frontend build run #3 (ID 48494327270) completed successfully on Node.js 22, including `vue-tsc -b` and `vite build`. The first run found missing Node type definitions in vite.config.ts; adding `@types/node` fixed the issue. This is a GitHub-hosted runner result, not a Windows local verification.
