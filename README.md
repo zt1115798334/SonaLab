@@ -81,4 +81,4 @@ Copy `.env.example` to `.env` for local customization. The default audio upload 
 - Stage 05: import/export and quality checks
 - Stage 06: AI-assisted pre-annotation extension points
 
-See [docs/architecture.md](docs/architecture.md) and [docs/audio-library.md](docs/audio-library.md).
+See [docs/architecture.md](docs/architecture.md), [docs/audio-library.md](docs/audio-library.md), and [docs/AI_HANDOFF.md](docs/AI_HANDOFF.md). The AI handoff document records confirmed decisions, current implementation status, data-model constraints, roadmap, acceptance criteria, and instructions for future AI coding assistants.
