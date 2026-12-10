@@ -28,11 +28,11 @@ def override_get_db() -> Generator[Session, None, None]:
         db.close()
 
 
-app.dependency_overrides[get_db] = override_get_db
 client = TestClient(app)
 
 
 def setup_function():
+    app.dependency_overrides[get_db] = override_get_db
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     with TestingSessionLocal() as db:
@@ -119,3 +119,7 @@ def test_update_and_delete_annotation():
     deleted = client.delete(f"/api/v1/annotations/{annotation_id}")
     assert deleted.status_code == 204
     assert client.get("/api/v1/audio-files/1/annotations").json() == []
+
+
+def teardown_function():
+    app.dependency_overrides.pop(get_db, None)
