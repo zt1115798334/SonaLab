@@ -29,6 +29,26 @@ Interactive API documentation: `http://localhost:8000/docs`.
 
 WAV, MP3, and FLAC are supported. Uploads are streamed to disk in 1 MiB chunks, capped by `SONALAB_MAX_AUDIO_FILE_SIZE_MB` (default 500 MB), signature-checked, and parsed for metadata. Original audio files are stored in `storage/raw/`.
 
+## Annotation API — Stage 03 backend foundation
+
+The backend now stores independent annotation events. Overlapping intervals are explicitly allowed.
+
+- GET /api/v1/audio-files/{audio_file_id}/annotations
+- POST /api/v1/audio-files/{audio_file_id}/annotations
+- PATCH /api/v1/annotations/{annotation_id}
+- DELETE /api/v1/annotations/{annotation_id}
+
+Install development dependencies and run tests from the backend directory:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest
+```
+
+The tests use an isolated in-memory SQLite database. They cover two annotations with identical time intervals, invalid/out-of-duration intervals, update, and delete. These tests have been committed but have not yet been run in the user's Windows/Python 3.14.8 environment.
+
+Detailed contract: [annotations.md](annotations.md).
+
 ## Current scope
 
-Audio upload, library listing, metadata display, playback, and deletion are included. Waveform rendering and overlapping annotation editing are Stage 03.
+Audio upload, library listing, metadata display, playback, and deletion are included. Stage 03 backend annotation CRUD is now implemented in code; waveform generation and the Vue timeline editor are still pending.
