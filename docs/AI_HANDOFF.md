@@ -492,9 +492,12 @@ Stage 03 验收标准：
 - Development 文档：`5c3314bdc8bbd2817070f2987d00dc02bdbad052`
 - Annotation 文档：`44aad70430b03afcbfef858ff36f10ec46d5171e`
 
-### 验证状态
+### 验证状态（已回查 GitHub Actions）
 
-本记录写入时尚未确认本轮最新提交对应的 GitHub Actions 结果。必须在汇报前读取 main 最新提交对应的 frontend build 与 backend tests workflow 状态。不能把此前提交的 CI 结果误报成本轮结果，也不能声称用户 Windows 本机验收完成。
+- 前端工作台实现提交 `1da8a3e9e2b490b395ca118789c0a15afc104a17`：Frontend build run #8（ID `48496325592`）成功，Node.js 22 下依赖安装、`vue-tsc -b` 和 `vite build` 全部完成。
+- 同一代码提交：Backend tests run #38（ID `48496325561`）成功。
+- 文档提交 `55aca2da9cf1169ca1f690ec50a6dfaaab847304`：Backend tests run #43（ID `48496597467`）成功。
+- 这些是 GitHub-hosted runner 结果；没有在用户 Windows 本机运行 Python 3.14.8、浏览器手工验收或 Docker build。
 
 ### 下一步
 
