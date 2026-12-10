@@ -47,3 +47,12 @@ The persistence model intentionally permits overlapping intervals, including ide
 The current label is free text. A reusable label catalog is deferred to Stage 04. The current status values are draft, confirmed, and needs_review.
 
 See [annotations.md](annotations.md) for the request/response contract, endpoint list, validation rules, and test instructions.
+
+
+## Waveform peak generation — Stage 03
+
+The waveform API is a derived-data service. It decodes the original asset in bounded chunks and computes per-channel minimum/maximum amplitudes for each time bucket. It does not modify the source audio and does not collapse stereo channels into one channel.
+
+Generated peak JSON is cached under `storage/processed/waveforms/`, keyed by the stored audio key, cache format version, and requested point count. The cache is disposable and is cleared when the corresponding audio record is deleted. The first request currently computes peaks synchronously; background jobs, viewport-based partial requests, and multi-resolution pyramids are future optimizations.
+
+See [waveform.md](waveform.md) for API details and limitations.
