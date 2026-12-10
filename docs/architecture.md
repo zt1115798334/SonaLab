@@ -36,3 +36,14 @@ The runtime directories are created as needed and excluded from version control.
 ## Evolution
 
 SQLite is sufficient for the initial single-user deployment. Keep persistence behind SQLAlchemy and avoid SQLite-specific business logic so a later PostgreSQL migration remains practical. AI inference and training belong behind separate service interfaces and are not part of Stage 01.
+
+
+## Annotation event persistence — Stage 03
+
+Annotation events are stored as independent rows in annotation_events and reference audio_files.id. Each event has its own label, start_seconds, end_seconds, optional description/confidence, and review status.
+
+The persistence model intentionally permits overlapping intervals, including identical intervals. There is no unique or exclusion constraint on time ranges. The API validates each event independently against the parent audio duration.
+
+The current label is free text. A reusable label catalog is deferred to Stage 04. The current status values are draft, confirmed, and needs_review.
+
+See [annotations.md](annotations.md) for the request/response contract, endpoint list, validation rules, and test instructions.
