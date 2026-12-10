@@ -64,7 +64,11 @@ class AnnotationEventUpdate(BaseModel):
         return normalized
 
     @model_validator(mode="after")
-    def validate_interval_if_complete(self):
+    def validate_patch_fields(self):
+        non_nullable = {"label", "start_seconds", "end_seconds", "status"}
+        for field in non_nullable.intersection(self.model_fields_set):
+            if getattr(self, field) is None:
+                raise ValueError(f"{field} 不能为 null。")
         if (
             self.start_seconds is not None
             and self.end_seconds is not None
