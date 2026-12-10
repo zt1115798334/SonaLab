@@ -63,3 +63,23 @@ export const deleteAudioFile = (id: number) =>
   apiRequest<void>(`/audio-files/${id}`, { method: 'DELETE' })
 
 export const getAudioContentUrl = (id: number) => `${API_BASE}/audio-files/${id}/content`
+
+
+export type WaveformChannel = {
+  channel: number
+  min: number[]
+  max: number[]
+}
+
+export type Waveform = {
+  audio_file_id: number
+  sample_rate: number
+  channels: number
+  frame_count: number
+  duration_seconds: number
+  points_per_channel: number
+  channels_data: WaveformChannel[]
+}
+
+export const getAudioWaveform = (id: number, points = 2000) =>
+  apiRequest<Waveform>(`/audio-files/${id}/waveform?points=${points}`)
