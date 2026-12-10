@@ -2,19 +2,21 @@
 
 **声音实验室 · Audio Annotation & Dataset Management Platform**
 
-SonaLab is a local-first audio annotation and dataset management platform. The first milestone establishes the application foundation; audio ingestion and overlapping timeline annotations will be delivered in later milestones.
+SonaLab is a local-first audio annotation and dataset management platform. It is designed for general audio datasets, not a single sound category.
 
-## Current milestone: Stage 01 — Foundation
+## Current milestone: Stage 02 — Audio Library
 
 - Vue 3 + TypeScript + Vite frontend
-- FastAPI backend with health and project API foundations
-- SQLite database, SQLAlchemy 2.x, and schema initialization
+- FastAPI backend with SQLite and SQLAlchemy
+- WAV, MP3, and FLAC upload with signature validation
+- Audio metadata extraction, search, playback, and deletion
+- Local file storage separated from Git-tracked source
 - Docker Compose deployment and Windows local-development scripts
-- Single-user local mode (no account system in this milestone)
+- Python 3.14.8 local development target
 
 ## Requirements
 
-- Python 3.12+
+- Python 3.14.8
 - Node.js 20+
 - npm
 - Docker Desktop (optional, for container deployment)
@@ -37,7 +39,7 @@ Frontend: http://localhost:5173
 Backend API: http://localhost:8000  
 API docs: http://localhost:8000/docs
 
-The backend script creates a local virtual environment and installs Python dependencies on first run. The frontend script installs npm dependencies when needed.
+The backend script uses the Python available as `python` on PATH and creates `backend/.venv` on first run. Verify it reports Python 3.14.8 before starting.
 
 ## Run with Docker Compose
 
@@ -49,34 +51,34 @@ Frontend: http://localhost:8080
 Backend API: http://localhost:8000  
 API docs: http://localhost:8000/docs
 
-Stop services with `docker compose down`. Persistent application data is stored in the Docker volume `sonalab-data`.
+Stop services with `docker compose down`. Persistent database and audio files are stored in named Docker volumes.
 
 ## Configuration
 
-Copy `.env.example` to `.env` for local customization. Defaults are suitable for local development. Do not expose the development server to an untrusted network.
+Copy `.env.example` to `.env` for local customization. The default audio upload limit is 500 MB. Do not expose the development server to an untrusted network.
 
 ## Repository layout
 
 - `frontend/` — Vue application
-- `backend/` — FastAPI application and persistence layer
+- `backend/` — FastAPI application, database models, and audio services
 - `scripts/` — Windows local-development helpers
 - `docker/` — container build files
-- `docs/` — architecture and development notes
+- `docs/` — architecture and feature notes
 
 ## Product principles
 
 1. An annotation is an independent time-bounded event.
 2. Multiple events may overlap in time; no single-label-per-time-slice constraint is allowed.
-3. Original audio and generated/processed artifacts will be stored separately.
+3. Original audio and generated/processed artifacts are stored separately.
 4. Audio assets and runtime databases are not committed to Git.
 
 ## Roadmap
 
-- Stage 01: project foundation and runnable skeleton
+- Stage 01: project foundation
 - Stage 02: audio upload, library, metadata, and playback
 - Stage 03: waveform annotation workspace with overlapping events
 - Stage 04: label and dataset management
 - Stage 05: import/export and quality checks
 - Stage 06: AI-assisted pre-annotation extension points
 
-See [docs/architecture.md](docs/architecture.md) for the initial architecture.
+See [docs/architecture.md](docs/architecture.md) and [docs/audio-library.md](docs/audio-library.md).
