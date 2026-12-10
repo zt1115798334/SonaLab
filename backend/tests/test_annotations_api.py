@@ -57,10 +57,6 @@ def setup_function():
         db.commit()
 
 
-def teardown_function():
-    app.dependency_overrides.clear()
-
-
 def test_overlapping_events_can_be_created_and_listed():
     first = client.post(
         "/api/v1/audio-files/1/annotations",
