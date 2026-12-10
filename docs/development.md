@@ -51,7 +51,7 @@ Detailed contract: [annotations.md](annotations.md).
 
 ## Current scope
 
-Audio upload, library listing, metadata display, playback, and deletion are included. Stage 03 backend annotation CRUD and waveform generation are implemented. The Vue annotation workspace now has audio selection, waveform rendering, playback, playhead synchronization, click-to-seek, annotation event loading, drag-to-create, exact-time create/edit, and confirmed deletion. Zoom/pan, drag-to-resize, undo/redo, autosave, and keyboard shortcuts remain pending.
+Audio upload, library listing, metadata display, playback, and deletion are included. Stage 03 backend annotation CRUD and waveform generation are implemented. The Vue annotation workspace now has audio selection, waveform rendering, playback, playhead synchronization, click-to-seek, annotation event loading, drag-to-create, exact-time create/edit, confirmed deletion, timeline zoom (1×–16×), horizontal pan, and drag-to-resize event edges. Undo/redo, autosave, keyboard shortcuts, viewport-based waveform loading, and virtualization remain pending.
 
 
 ## Waveform API — Stage 03 increment
@@ -105,3 +105,8 @@ The repository currently has no committed package-lock.json, so use `npm install
 - Backend tests run #38 (ID `48496325561`) passed for the same code commit.
 - Backend tests run #43 (ID `48496597467`) passed for the subsequent documentation commit.
 - These are GitHub-hosted runner checks, not Windows local browser or Docker acceptance.
+
+
+### Timeline navigation and edge editing
+
+`AnnotationTimeline.vue` provides fixed zoom levels (1×, 2×, 4×, 8×, 16×), horizontal scrolling, Shift + wheel panning, and a fit-to-full-duration reset. Dragging an event's left/right edge emits a proposed interval; `AnnotationWorkspaceView.vue` persists it with the existing annotation PATCH endpoint. The event is updated locally only after the API returns successfully. Edge editing preserves a positive minimum interval and stays within the audio duration. See [annotation-workspace.md](annotation-workspace.md).
