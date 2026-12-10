@@ -16,7 +16,7 @@ SonaLab is a local-first audio annotation and dataset management platform. It is
 - Independent annotation events with overlapping time intervals
 - Annotation CRUD API with overlapping-event support
 - On-demand per-channel waveform peak API with chunked decoding and disk cache
-- Waveform tests for WAV/FLAC peak generation and cache behavior (CI result for latest increment pending)
+- Waveform tests for WAV/FLAC peak generation and cache behavior (GitHub Actions: 6 passed on Python 3.14.8)
 
 ## Requirements
 
@@ -85,4 +85,4 @@ Copy `.env.example` to `.env` for local customization. The default audio upload 
 - Stage 05: import/export and quality checks
 - Stage 06: AI-assisted pre-annotation extension points
 
-See [docs/architecture.md](docs/architecture.md), [docs/audio-library.md](docs/audio-library.md), [docs/annotations.md](docs/annotations.md), and [docs/AI_HANDOFF.md](docs/AI_HANDOFF.md). The AI handoff document records confirmed decisions, current implementation status, data-model constraints, roadmap, acceptance criteria, and instructions for future AI coding assistants.
+See [docs/architecture.md](docs/architecture.md), [docs/audio-library.md](docs/audio-library.md), [docs/annotations.md](docs/annotations.md), [docs/waveform.md](docs/waveform.md), and [docs/AI_HANDOFF.md](docs/AI_HANDOFF.md). The AI handoff document records confirmed decisions, current implementation status, data-model constraints, roadmap, acceptance criteria, and instructions for future AI coding assistants.
