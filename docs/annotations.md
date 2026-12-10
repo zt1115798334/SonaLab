@@ -114,3 +114,4 @@ GitHub Actions executed these tests successfully on Python 3.14.8: 3 passed, 1 S
 - Dataset export.
 
 These remain planned work, not delivered functionality.
+\n\n## Frontend integration\n\nThe Vue client mirrors `AnnotationEventRead` and calls the existing list/create/update/delete routes. No backend schema or database migration was needed for the timeline UI. The timeline uses multiple visual lanes for overlapping intervals; lane placement does not impose a business constraint. See [annotation-workspace.md](annotation-workspace.md).\n
