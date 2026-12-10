@@ -172,7 +172,7 @@ AnnotationEvent 至少应考虑：
 
 阶段顺序是建议实施顺序。每阶段开始前先核对当前代码，完成后更新本文和相关功能文档。
 
-### Stage 03 — 波形与时间轴标注工作台（下一阶段）
+### Stage 03 — 波形与时间轴标注工作台（进行中）
 
 目标：让用户能打开一段音频，在波形时间轴上创建和维护可重叠的声音事件。
 
@@ -233,6 +233,45 @@ Stage 03 验收标准：
 - 长音频加载不会导致浏览器明显卡死；若暂未实现分块加载，应明确记录限制。
 - 有后端测试覆盖重叠事件与时间边界。
 - README / docs 更新了实际完成状态，不能提前把未完成能力写成已实现。
+
+
+### Stage 03 当前进展 — 后端事件基础已写入仓库
+
+本次已在 main 分支加入第一批后端实现，具体文件：
+- backend/app/models/annotation_event.py：AnnotationEvent ORM 模型。
+- backend/app/schemas/annotation_event.py：创建、更新、读取 schema，含时间/置信度校验。
+- backend/app/api/annotations.py：事件 CRUD API。
+- backend/tests/test_annotations_api.py：API 测试，覆盖完全重叠事件、时间边界、更新和删除。
+- backend/requirements-dev.txt：pytest 与 httpx 开发测试依赖。
+- backend/app/models/__init__.py：注册 ORM 模型。
+- backend/app/main.py：注册标注路由，API 版本更新为 0.3.0。
+- docs/annotations.md：本阶段数据模型、API、错误行为和测试说明。
+
+已实现的接口：
+- GET /api/v1/audio-files/{audio_file_id}/annotations
+- POST /api/v1/audio-files/{audio_file_id}/annotations
+- PATCH /api/v1/annotations/{annotation_id}
+- DELETE /api/v1/annotations/{annotation_id}
+
+当前实现决策：
+- AnnotationEvent 以独立数据库记录保存；完全相同或部分相交的时间区间均允许。
+- label 暂时使用必填文本字段，Stage 04 再接入可复用标签库。
+- status 支持 draft、confirmed、needs_review。
+- confidence 可空，取值范围 0 到 1。
+- 事件时间以音频起点为零点，单位为秒。
+- 校验结束时间不得超过音频时长。
+- 当前仍使用 Base.metadata.create_all 创建新增表；没有引入 Alembic。新增表不会要求清空已有 SQLite 数据库。未来修改既有表结构时必须补正式迁移方案。
+
+验证状态：
+- 已将测试代码写入仓库。
+- 尚未在用户 Windows / Python 3.14.8 环境执行 pytest，也未执行完整前后端构建或 Docker 构建。
+- 因此测试结果当前标记为“待执行”，不能宣称通过。
+
+下一步：
+1. 在 Python 3.14.8 环境运行 pytest 并修复实际暴露的问题。
+2. 补充波形峰值生成方案及音频波形 API。
+3. 开发前端音频标注工作台、播放头、缩放时间轴和重叠事件轨道。
+4. 完成后端/前端自动化构建与手工验收。
 
 ### Stage 04 — 标签体系与数据集管理
 
@@ -322,13 +361,13 @@ Stage 03 验收标准：
 
 ## 10. 当前建议的下一步
 
-当前最合理的下一步是 Stage 03 的后端数据基础，而不是先堆波形 UI：
+当前最合理的下一步是先验证已提交的 Stage 03 后端事件基础，再实现波形数据服务和前端时间轴：
 
-1. 检查当前项目模型、数据库初始化和 API 组织方式。
-2. 设计并实现 AnnotationEvent ORM 模型及 Pydantic schema。
-3. 实现事件 CRUD API。
-4. 写测试，重点证明两个时间完全重叠的事件可同时保存和读取。
-5. 实现波形峰值数据方案并验证依赖在 Python 3.14.8 下可用。
-6. 再开发 Vue 波形/时间轴标注工作台。
+1. 在 Python 3.14.8 环境运行 backend/requirements-dev.txt 并执行 pytest。
+2. 修复测试和运行验证中暴露的问题。
+3. 实现波形峰值数据方案并验证 WAV/MP3/FLAC 的解码路径。
+4. 开发波形 API 与 Vue 播放/时间轴组件。
+5. 加入可重叠事件轨道和编辑交互。
+6. 完成前后端构建、Docker 检查和手工验收。
 
 > 本文中的路线图是经确认的项目方向和推荐实施方案；除“当前仓库实现状态”明确标为已写入的部分外，其余均为规划，不代表已经实现。
