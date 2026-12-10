@@ -10,6 +10,7 @@ class Settings(BaseSettings):
     api_prefix: str = "/api/v1"
     database_url: str = "sqlite:///./data/sonalab.db"
     storage_root: Path = Path("./storage")
+    max_audio_file_size_mb: int = 500
     cors_origins: str = (
         "http://localhost:5173,http://127.0.0.1:5173,http://localhost:8080"
     )
