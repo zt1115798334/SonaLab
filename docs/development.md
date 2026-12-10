@@ -110,3 +110,11 @@ The repository currently has no committed package-lock.json, so use `npm install
 ### Timeline navigation and edge editing
 
 `AnnotationTimeline.vue` provides fixed zoom levels (1×, 2×, 4×, 8×, 16×), horizontal scrolling, Shift + wheel panning, and a fit-to-full-duration reset. Dragging an event's left/right edge emits a proposed interval; `AnnotationWorkspaceView.vue` persists it with the existing annotation PATCH endpoint. The event is updated locally only after the API returns successfully. Edge editing preserves a positive minimum interval and stays within the audio duration. See [annotation-workspace.md](annotation-workspace.md).
+
+
+### Timeline zoom/resize CI verification (2026-12-10)
+
+For code commit `191d0bea9de5e390228ec5d2c124b0c4f2ff53d0`:
+- Frontend build run #10 (ID `48498105719`) passed, including dependency installation and TypeScript check/production build.
+- Backend tests run #47 (ID `48498105731`) passed, including dependency installation and pytest.
+- These GitHub-hosted runner checks do not replace manual Windows browser interaction or Docker acceptance.
