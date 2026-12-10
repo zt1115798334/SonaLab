@@ -297,8 +297,8 @@ Stage 03 验收标准：
 - 本次新增的自动化测试主要使用 WAV 和 FLAC 真实生成样本；MP3 编码变体、超长录音性能和 Windows 本机尚未完成验证。
 
 验证状态：
-- 已添加波形服务测试并由 CI 自动执行（本次提交对应的 GitHub Actions 结果待确认）。
-- 在看到对应 Actions 运行结果前，不得将本次新增测试标记为已通过。
+- GitHub Actions run #18（ID 48490892058）已在 Python 3.14.8 下成功执行：6 passed，1 Starlette TestClient/httpx 弃用警告。
+- CI 成功验证了新增 NumPy、SoundFile 在 Python 3.14.8 环境中的安装，以及本次 WAV/FLAC 波形服务测试。
 - 尚未实现 Vue 波形渲染、播放器同步、时间轴缩放/平移和重叠事件轨道。
 
 下一步：
