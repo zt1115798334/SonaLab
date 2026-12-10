@@ -106,7 +106,7 @@
           class="native-audio"
           controls
           preload="metadata"
-          :src="getAudioContentUrl(selectedId)"
+          :src="selectedFile ? getAudioContentUrl(selectedFile.id) : undefined"
           @timeupdate="syncPlayhead"
           @loadedmetadata="syncPlayhead"
           @durationchange="syncPlayhead"
