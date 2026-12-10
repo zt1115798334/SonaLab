@@ -27,19 +27,23 @@
         <span class="lane-number">{{ lane }}</span>
       </div>
 
-      <button
+      <div
         v-for="item in positionedEvents"
         :key="item.event.id"
         class="event-block"
         :class="`status-${item.event.status}`"
         :style="eventStyle(item)"
         :title="`${item.event.label} · ${formatTime(item.event.start_seconds)}–${formatTime(item.event.end_seconds)}`"
+        role="group"
         @click.stop="emit('seek', item.event.start_seconds)"
-        @dblclick.stop="emit('edit', item.event)"
       >
         <span class="event-label">{{ item.event.label }}</span>
         <span class="event-time">{{ formatTime(item.event.start_seconds) }}–{{ formatTime(item.event.end_seconds) }}</span>
-      </button>
+        <span class="event-actions">
+          <button type="button" aria-label="编辑事件" @click.stop="emit('edit', item.event)">✎</button>
+          <button type="button" aria-label="删除事件" @click.stop="emit('remove', item.event)">×</button>
+        </span>
+      </div>
 
       <div v-if="selection" class="selection-range" :style="selectionStyle"></div>
       <div class="timeline-playhead" :style="{ left: `${playheadPosition}%` }"></div>
@@ -70,6 +74,7 @@ const props = defineProps<{
 const emit = defineEmits<{
   create: [startSeconds: number, endSeconds: number]
   edit: [event: AnnotationEvent]
+  remove: [event: AnnotationEvent]
   seek: [seconds: number]
 }>()
 
@@ -182,6 +187,9 @@ function formatTime(seconds: number) {
 .event-block.status-needs_review { background: #fff4e5; border-color: #f0ce94; color: #95621b; }
 .event-label { font-size: 10px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .event-time { font-size: 9px; opacity: .72; white-space: nowrap; }
+.event-actions { position: absolute; right: 2px; top: 2px; display: flex; gap: 2px; opacity: 0; }
+.event-block:hover .event-actions, .event-block:focus-within .event-actions { opacity: 1; }
+.event-actions button { border: 0; border-radius: 3px; padding: 0 3px; line-height: 14px; color: inherit; background: rgba(255,255,255,.8); cursor: pointer; }
 .timeline-playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #e45e68; z-index: 3; pointer-events: none; }
 .selection-range { position: absolute; top: 0; bottom: 0; background: #7788e2; opacity: .22; border: 1px solid #6879db; z-index: 4; pointer-events: none; }
 .timeline-empty { margin: 12px 0 0 28px; color: #9aa4b2; font-size: 11px; }
