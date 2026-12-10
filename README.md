@@ -4,7 +4,7 @@
 
 SonaLab is a local-first audio annotation and dataset management platform. It is designed for general audio datasets, not a single sound category.
 
-## Current milestone: Stage 02 — Audio Library
+## Current milestone: Stage 03 — Annotation backend foundation
 
 - Vue 3 + TypeScript + Vite frontend
 - FastAPI backend with SQLite and SQLAlchemy
@@ -13,6 +13,8 @@ SonaLab is a local-first audio annotation and dataset management platform. It is
 - Local file storage separated from Git-tracked source
 - Docker Compose deployment and Windows local-development scripts
 - Python 3.14.8 local development target
+- Independent annotation events with overlapping time intervals
+- Annotation CRUD API and backend tests added (test execution still pending)
 
 ## Requirements
 
@@ -81,4 +83,4 @@ Copy `.env.example` to `.env` for local customization. The default audio upload 
 - Stage 05: import/export and quality checks
 - Stage 06: AI-assisted pre-annotation extension points
 
-See [docs/architecture.md](docs/architecture.md), [docs/audio-library.md](docs/audio-library.md), and [docs/AI_HANDOFF.md](docs/AI_HANDOFF.md). The AI handoff document records confirmed decisions, current implementation status, data-model constraints, roadmap, acceptance criteria, and instructions for future AI coding assistants.
+See [docs/architecture.md](docs/architecture.md), [docs/audio-library.md](docs/audio-library.md), [docs/annotations.md](docs/annotations.md), and [docs/AI_HANDOFF.md](docs/AI_HANDOFF.md). The AI handoff document records confirmed decisions, current implementation status, data-model constraints, roadmap, acceptance criteria, and instructions for future AI coding assistants.
