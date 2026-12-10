@@ -52,3 +52,24 @@ Detailed contract: [annotations.md](annotations.md).
 ## Current scope
 
 Audio upload, library listing, metadata display, playback, and deletion are included. Stage 03 backend annotation CRUD is now implemented in code; waveform generation and the Vue timeline editor are still pending.
+
+
+## Waveform API — Stage 03 increment
+
+Endpoint:
+
+- `GET /api/v1/audio-files/{audio_file_id}/waveform?points=2000`
+- `points` defaults to 2000 and is limited to 64–12000.
+- The response includes sample rate, channel count, decoded frame count, duration, effective point count, and per-channel min/max arrays.
+- Each bucket preserves the minimum and maximum sample amplitude so narrow transients are not lost by averaging.
+- Decoding is chunked; generated peaks are cached under `storage/processed/waveforms/`. The cache is removed when its audio asset is deleted.
+- NumPy and SoundFile are backend runtime dependencies. WAV and FLAC are covered by generated-sample tests. MP3 decoder compatibility, very long recordings, and Windows execution remain to be verified.
+
+Run backend tests:
+
+```powershell
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
+See [waveform.md](waveform.md) for the response contract and implementation limitations.
