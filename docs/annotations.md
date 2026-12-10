@@ -101,7 +101,7 @@ The API tests use an isolated in-memory SQLite database and cover:
 - invalid and out-of-audio intervals are rejected;
 - event update and deletion work.
 
-These tests have been added to the repository but have not yet been executed in the user's Windows Python 3.14.8 environment. Do not report them as passing until they have actually run.
+GitHub Actions executed these tests successfully on Python 3.14.8: 3 passed, 1 Starlette deprecation warning (run #4, ID 48488880008). The user's Windows environment has not yet been tested. The warning does not indicate a test failure; review the TestClient/httpx2 migration in a later maintenance pass.
 
 ## Not included yet
 
