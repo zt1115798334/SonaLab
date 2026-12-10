@@ -1,0 +1,196 @@
+<template>
+  <section class="timeline-card">
+    <div class="timeline-heading">
+      <div>
+        <strong>声音事件轨道</strong>
+        <span class="timeline-hint">拖动空白区域创建事件；点击事件可定位，双击编辑</span>
+      </div>
+      <span class="event-count">{{ events.length }} 个事件 · {{ laneCount }} 条轨道</span>
+    </div>
+
+    <div class="timeline-ruler">
+      <span v-for="tick in ticks" :key="tick.position" :style="{ left: `${tick.position}%` }">
+        {{ formatTime(tick.seconds) }}
+      </span>
+    </div>
+
+    <div
+      ref="canvas"
+      class="timeline-canvas"
+      :class="{ selecting: dragStart !== null }"
+      @mousedown="beginSelection"
+      @mousemove="updateSelection"
+      @mouseup="finishSelection"
+      @mouseleave="cancelSelection"
+    >
+      <div v-for="lane in laneCount" :key="lane" class="timeline-lane">
+        <span class="lane-number">{{ lane }}</span>
+      </div>
+
+      <button
+        v-for="item in positionedEvents"
+        :key="item.event.id"
+        class="event-block"
+        :class="`status-${item.event.status}`"
+        :style="eventStyle(item)"
+        :title="`${item.event.label} · ${formatTime(item.event.start_seconds)}–${formatTime(item.event.end_seconds)}`"
+        @click.stop="emit('seek', item.event.start_seconds)"
+        @dblclick.stop="emit('edit', item.event)"
+      >
+        <span class="event-label">{{ item.event.label }}</span>
+        <span class="event-time">{{ formatTime(item.event.start_seconds) }}–{{ formatTime(item.event.end_seconds) }}</span>
+      </button>
+
+      <div v-if="selection" class="selection-range" :style="selectionStyle"></div>
+      <div class="timeline-playhead" :style="{ left: `${playheadPosition}%` }"></div>
+    </div>
+
+    <div v-if="events.length === 0" class="timeline-empty">
+      暂无声音事件。按住鼠标在时间轨道上拖动，即可选择一个时间范围。
+    </div>
+    <div class="timeline-footer">
+      <span><i class="legend-dot draft"></i>草稿</span>
+      <span><i class="legend-dot confirmed"></i>已确认</span>
+      <span><i class="legend-dot review"></i>待复核</span>
+      <span class="overlap-note">不同轨道仅用于展示重叠事件，不代表事件互斥。</span>
+    </div>
+  </section>
+</template>
+
+<script setup lang="ts">
+import { computed, ref } from 'vue'
+import type { AnnotationEvent } from '../api/client'
+
+const props = defineProps<{
+  events: AnnotationEvent[]
+  duration: number
+  currentTime: number
+}>()
+
+const emit = defineEmits<{
+  create: [startSeconds: number, endSeconds: number]
+  edit: [event: AnnotationEvent]
+  seek: [seconds: number]
+}>()
+
+type PositionedEvent = { event: AnnotationEvent; lane: number }
+const canvas = ref<HTMLElement>()
+const dragStart = ref<number | null>(null)
+const dragEnd = ref<number | null>(null)
+
+const positionedEvents = computed<PositionedEvent[]>(() => {
+  const sorted = [...props.events].sort((a, b) =>
+    a.start_seconds - b.start_seconds || a.end_seconds - b.end_seconds || a.id - b.id,
+  )
+  const laneEnds: number[] = []
+  const result: PositionedEvent[] = []
+  for (const event of sorted) {
+    let lane = laneEnds.findIndex(end => end <= event.start_seconds)
+    if (lane < 0) lane = laneEnds.length
+    laneEnds[lane] = event.end_seconds
+    result.push({ event, lane })
+  }
+  return result
+})
+
+const laneCount = computed(() => Math.max(1, ...positionedEvents.value.map(item => item.lane + 1)))
+const ticks = computed(() => {
+  const duration = Math.max(props.duration, 0)
+  return [0, 0.25, 0.5, 0.75, 1].map(position => ({ position: position * 100, seconds: duration * position }))
+})
+const playheadPosition = computed(() => props.duration > 0
+  ? Math.max(0, Math.min(100, props.currentTime / props.duration * 100))
+  : 0)
+const selection = computed(() => dragStart.value !== null && dragEnd.value !== null)
+const selectionStyle = computed(() => {
+  if (!selection.value || props.duration <= 0) return {}
+  const left = Math.min(dragStart.value!, dragEnd.value!)
+  const right = Math.max(dragStart.value!, dragEnd.value!)
+  return { left: `${left}%`, width: `${right - left}%` }
+})
+
+function eventStyle(item: PositionedEvent) {
+  const duration = Math.max(props.duration, 0.001)
+  const left = Math.max(0, item.event.start_seconds / duration * 100)
+  const right = Math.min(100, item.event.end_seconds / duration * 100)
+  return {
+    left: `${left}%`,
+    width: `${Math.max(0.25, right - left)}%`,
+    top: `${item.lane * 38 + 6}px`,
+  }
+}
+
+function positionFromMouse(event: MouseEvent) {
+  const bounds = canvas.value?.getBoundingClientRect()
+  if (!bounds || !bounds.width || props.duration <= 0) return null
+  return Math.max(0, Math.min(100, (event.clientX - bounds.left) / bounds.width * 100))
+}
+
+function beginSelection(event: MouseEvent) {
+  if ((event.target as HTMLElement).closest('.event-block')) return
+  const position = positionFromMouse(event)
+  if (position === null) return
+  dragStart.value = position
+  dragEnd.value = position
+}
+
+function updateSelection(event: MouseEvent) {
+  if (dragStart.value === null) return
+  dragEnd.value = positionFromMouse(event)
+}
+
+function finishSelection(event: MouseEvent) {
+  if (dragStart.value === null) return
+  const endPosition = positionFromMouse(event)
+  const startPosition = dragStart.value
+  dragStart.value = null
+  dragEnd.value = null
+  if (endPosition === null || Math.abs(endPosition - startPosition) < 0.15) return
+  const start = Math.min(startPosition, endPosition) / 100 * props.duration
+  const end = Math.max(startPosition, endPosition) / 100 * props.duration
+  emit('create', Number(start.toFixed(3)), Number(end.toFixed(3)))
+}
+
+function cancelSelection() {
+  dragStart.value = null
+  dragEnd.value = null
+}
+
+function formatTime(seconds: number) {
+  const safe = Math.max(0, Math.floor(seconds))
+  const minutes = Math.floor(safe / 60)
+  const remainder = safe % 60
+  return `${String(minutes).padStart(2, '0')}:${String(remainder).padStart(2, '0')}`
+}
+</script>
+
+<style scoped>
+.timeline-card { margin-top: 18px; padding: 16px; border: 1px solid #edf0f4; border-radius: 9px; background: #fff; }
+.timeline-heading, .timeline-heading > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.timeline-heading strong { color: #273449; font-size: 13px; }
+.timeline-hint, .event-count { color: #929cac; font-size: 11px; }
+.timeline-ruler { height: 27px; margin-left: 28px; position: relative; color: #8994a5; font-size: 10px; }
+.timeline-ruler span { position: absolute; transform: translateX(-50%); top: 7px; }
+.timeline-ruler span:first-child { transform: none; }
+.timeline-ruler span:last-child { transform: translateX(-100%); }
+.timeline-canvas { position: relative; min-height: 50px; margin-left: 28px; border-left: 1px solid #e6eaf1; border-right: 1px solid #e6eaf1; background: repeating-linear-gradient(to right, transparent 0, transparent calc(25% - 1px), #edf0f5 calc(25% - 1px), #edf0f5 25%); cursor: crosshair; user-select: none; }
+.timeline-lane { height: 38px; border-top: 1px solid #edf0f4; position: relative; }
+.lane-number { position: absolute; right: calc(100% + 9px); top: 11px; color: #a3adbb; font-size: 10px; }
+.event-block { position: absolute; height: 28px; border: 1px solid #aab5ed; border-radius: 5px; padding: 2px 7px; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; cursor: pointer; text-align: left; min-width: 3px; z-index: 2; }
+.event-block.status-draft { background: #eef1ff; color: #4d5eb6; }
+.event-block.status-confirmed { background: #e8f7ef; border-color: #a8d9bc; color: #28764a; }
+.event-block.status-needs_review { background: #fff4e5; border-color: #f0ce94; color: #95621b; }
+.event-label { font-size: 10px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.event-time { font-size: 9px; opacity: .72; white-space: nowrap; }
+.timeline-playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #e45e68; z-index: 3; pointer-events: none; }
+.selection-range { position: absolute; top: 0; bottom: 0; background: #7788e2; opacity: .22; border: 1px solid #6879db; z-index: 4; pointer-events: none; }
+.timeline-empty { margin: 12px 0 0 28px; color: #9aa4b2; font-size: 11px; }
+.timeline-footer { display: flex; align-items: center; gap: 14px; margin: 13px 0 0 28px; color: #8792a2; font-size: 10px; flex-wrap: wrap; }
+.timeline-footer span { display: inline-flex; align-items: center; gap: 5px; }
+.legend-dot { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.legend-dot.draft { background: #8795e4; }
+.legend-dot.confirmed { background: #61b783; }
+.legend-dot.review { background: #e4ad58; }
+.overlap-note { margin-left: auto; }
+@media (max-width: 800px) { .timeline-heading, .timeline-heading > div { align-items: flex-start; flex-direction: column; } .timeline-hint { line-height: 1.5; } .overlap-note { margin-left: 0; } }
+</style>
