@@ -16,6 +16,7 @@ SonaLab is a local-first audio annotation and dataset management platform. It is
 - Independent annotation events with overlapping time intervals
 - Annotation CRUD API with overlapping-event support
 - On-demand per-channel waveform peak API with chunked decoding and disk cache
+- Vue annotation workspace with audio selection, SVG waveform preview, native playback, playhead sync, and click-to-seek
 - Waveform tests for WAV/FLAC peak generation and cache behavior (GitHub Actions: 6 passed on Python 3.14.8)
 
 ## Requirements
